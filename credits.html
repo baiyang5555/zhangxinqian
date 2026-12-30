@@ -1,5 +1,22 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>掌心签 · 资料与开源说明</title><link rel="stylesheet" href="./main.css"><main id="inside"><div class="article">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>掌心签 · 资料与开源说明</title><link rel="stylesheet" href="./main.css?v=2"><main id="inside"><div class="article">
 <h2>资料与开源说明</h2><p><a href="./">打开掌心签</a></p>
+<section class="focusline">
+<h3>怎样得到整体结论</h3>
+<p>图上的实线表示两次识别一致的主纹，或你确认、手描的纹路。虚线表示还需核对。只有前者进入总评，能用的主纹不足两条时会先请你核对。</p>
+<p>程序测量线段的弯曲程度、起止位置和倾斜方向。文字分别借感情线谈表达，借智慧线谈思路，借生命线谈生活节奏。确认事业线、太阳线或水星线后，会再加入积累、创作或沟通的主题。</p>
+<p>这些对应关系和五行签是本站的写作选择。可辨认的纹路数量不代表好坏。签语不能预测寿命、婚姻、财运或疾病。</p>
+</section>
+<section id="books" class="focusline"><h3>掌纹名称与文化出处</h3>
+<p>《古今图书集成·艺术典》第六百四十卷收录了《神相全编》中的《论掌纹》。该篇讨论上、中、下三纹及其他纹理。本站只介绍这种观察方法，未采用书中的吉凶断语。<a href="https://zh.wikisource.org/zh-hans/欽定古今圖書集成/博物彙編/藝術典/第640卷#论掌纹" target="_blank" rel="noreferrer">查阅原文</a></p>
+<p>六种掌纹的名称及分区参照 Cheiro 的 <i>Palmistry for All</i> 上篇，与中国古籍的分类有区别。水星线在书中也叫健康线。页面只参考名称和形态，不能由此判断身体情况。</p>
+<p class="booklinks"><a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_67">感情线 · 第 67 页</a> <a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_8">智慧线 · 第 8 页</a> <a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_36">生命线 · 第 36 页</a> <a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_47">事业线 · 第 47 页</a> <a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_61">太阳线 · 第 61 页</a> <a target="_blank" rel="noreferrer" href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_83">水星线 · 第 83 页</a></p>
+</section>
+<section class="focusline"><h3>怎么核对照片里的纹路</h3>
+<p>三条主纹使用同一分割模型，以两个不同的取景范围分别识别。随后按照片里由浅到深、再由深到浅的局部变化微调描线。两次位置偏差较大时会提示复核。</p>
+<p>三种副纹由单独的图像算法寻找。它在中指、无名指和小指下方查找连续的纵向或斜向纹路，尽量避开主纹。阴影、细小皱褶都可能被误选。请点「看原图」核对后再决定是否采用。</p>
+<p>我们在开源项目的四张 512 × 512 像素样图上，手工标出 95 个主纹参照点。参照点到最近同名描线的距离中位数从 1.07 像素降至 0.78 像素。这是开发过程中的小样本自测，参照点本身有误差，无法据此计算实际使用中的准确率或副纹识别率。</p>
+<p><a target="_blank" rel="noreferrer" href="https://github.com/samuelwbarber/palm-line-reader/tree/bc48939f4deee6d8ff842bfde499396dab9c4830/docs">查看测试样图出处</a>　<a target="_blank" rel="noreferrer" href="https://github.com/baiyang5555/zhangxinqian/blob/main/readings.js">阅读本站规则</a></p>
+</section>
 <section class="focusline"><h3>中医识穴</h3><p>名称和定位参照<a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=397548AE7248D3D87DD15E0AB8107185">《经穴名称与定位》GB/T 12346—2021</a>及卫生部门公开资料。</p><p><a href="https://jltcm.jl.gov.cn/xwdt/jgdt/202211/t20221129_2225210.html">劳宫 · 吉林省中医药管理局</a></p><p><a href="https://fswjw.fushun.gov.cn/jkcs/20250213/99ae7812-2033-4c62-a0b0-e56607af0c65.html">少府 · 抚顺市卫生健康委员会</a></p><p><a href="https://wjw.beijing.gov.cn/xwzx_20031/jcdt/202012/t20201210_2161136.html">鱼际 · 北京市卫生健康委员会</a></p><p>穴位图是示意插画。手相与五行签文为原创民俗内容，不能用于诊断、治疗或预测未来。</p></section>
 <section class="focusline"><h3>本机识别</h3><p>照片在设备上处理，不向服务器发送。原始照片、描线与结果不写入网站的持久存储。网站仅缓存识别模型等公共文件。外部资料链接会打开第三方网站。</p><p>主纹识别使用 Sam Barber 的 <a href="https://github.com/samuelwbarber/palm-line-reader">Palm Line Reader</a> FP16 模型及其预处理规范。<a href="vendor/PalmLineReader-LICENSE.txt">MIT 许可</a></p>
 <p>手部定位与关键点模型来自 <a href="https://github.com/opencv/opencv_zoo/tree/main/models/palm_detection_mediapipe">OpenCV Zoo 的 MediaPipe 掌部检测</a>和<a href="https://github.com/opencv/opencv_zoo/tree/main/models/handpose_estimation_mediapipe">手部姿态估计</a>。<a href="vendor/OpenCV-LICENSE.txt">Apache 2.0 许可</a></p><p>使用 <a href="vendor/ORT-LICENSE.txt">ONNX Runtime Web 1.22.0</a> 与 <a href="vendor/fflate-LICENSE.txt">fflate 0.8.2</a>。模型及运行文件经无损压缩和分片，权重未修改。</p></section>

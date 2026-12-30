@@ -7,14 +7,14 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src 'self'; form-action 'none'">
 <title>掌心签 · 手相解读与中医识穴</title>
-<meta name="description" content="拍下手掌，查看感情线、智慧线和生命线的走向。点亮掌中三穴，读一张自己的五行签。照片在本机处理。">
+<meta name="description" content="拍下手掌，查看整体解读，核对三道主纹和三种副纹。点亮掌中三穴，读一张自己的五行签。照片在本机处理。">
 <meta property="og:title" content="掌心签 · 手相解读与中医识穴">
-<meta property="og:description" content="沿着三道掌纹，读一张五行签。">
+<meta property="og:description" content="先读掌相总评，再看六种掌纹与五行签。">
 <meta property="og:image" content="https://baiyang5555.github.io/zhangxinqian/assets/atlas.jpg">
 <link rel="icon" href="./assets/moon.svg">
 <link rel="preload" as="font" type="font/woff2" href="./assets/display.woff2" crossorigin>
 <link rel="preload" as="image" href="./assets/sky.jpg">
-<link rel="stylesheet" href="./main.css">
+<link rel="stylesheet" href="./main.css?v=2">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
@@ -38,11 +38,11 @@
  </div>
  <section class="top-switch" aria-label="主要功能">
   <nav class="modes"><button id="palmMode" aria-pressed="true" aria-controls="palmPanel"><span>手相解读</span></button><span class="divider"></span><button id="tcmMode" aria-pressed="false" aria-controls="atlasPanel"><span>中医识穴</span></button></nav>
-  <div class="subnav" id="lineNames">感情线 <b>·</b> 智慧线 <b>·</b> 生命线</div>
+  <div class="subnav" id="lineNames">三大主纹 <b>·</b> 三种副纹</div>
   <div class="subnav" id="pointNav" hidden><button data-pt="0">劳宫</button><b>·</b><button data-pt="1">少府</button><b>·</b><button data-pt="2">鱼际</button></div>
  </section>
  <section id="palmPanel" aria-label="掌纹照片">
-   <p class="desktop-intro">摊开手掌，拍下三道主纹。<br>看清每一条的走向，读一张自己的五行签。</p>
+   <p class="desktop-intro">摊开手掌，拍下掌心。<br>先读整体结论，再细看六种掌纹的走向。</p>
    <button class="primary" id="take"><svg class="icon"><use href="#camera"/></svg>拍照看手相</button>
    <button class="album" id="pick"><svg class="icon"><use href="#photo"/></svg>从相册选择</button>
    <button class="privacy" id="private"><svg class="icon"><use href="#lock"/></svg>照片仅在本机处理</button>
@@ -67,5 +67,5 @@
 <dialog id="sheet" aria-labelledby="sheetTitle"><div class="dialoghead"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="sheetText"></div></dialog>
 <div role="status" id="toast" hidden></div>
 <noscript>请用开启 JavaScript 的浏览器打开掌心签。</noscript>
-<script src="./app.js" type="module"></script>
+<script src="./app.js?v=2" type="module"></script>
 </body></html>

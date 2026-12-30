@@ -1,4 +1,5 @@
 // Local inference. Inputs stay in volatile memory. No camera stream is sent to the models.
+import {field,refine,secondary} from './creases.js?v=2';
 import ort from './vendor/ort.wasm.min.mjs';
 const hypot=Math.hypot, min=Math.min,max=Math.max,abs=Math.abs;
 const dist=(a,b)=>hypot(a[0]-b[0],a[1]-b[1]);
@@ -91,10 +92,10 @@ function linePath(pixels,k){
   const steps=min(34,Math.floor(dots.length/4));
   const out=[];
   for(let i=0;i<=steps;i++){
-    const center=Math.round(i/steps*(dots.length-1)), start=max(0,center-4),end=min(dots.length,center+5);
+    const center=Math.round(i/steps*(dots.length-1)), radius=min(4,center+1,dots.length-center),start=max(0,center-radius),end=min(dots.length,center+radius+1);
     let x=0,y=0;
     for(let t=start;t<end;t++){x+=dots[t][0];y+=dots[t][1]}
-    const p=[x/(end-start)/512,y/(end-start)/512];
+    const p=[(x/(end-start)+.5)/512,(y/(end-start)+.5)/512];
     if(out.length&&dist(out.at(-1),p)>.075)return null;
     out.push(p);
   }
@@ -123,14 +124,64 @@ function extract(logits,pts){
   }
   return [1,2,3].map(k=>linePath(largest[k],k));
 }
+// Independently segment a second, tighter crop. Back-project both tracks
+// before testing agreement, so a nearby but unrelated line can't count.
+async function pass(photo,model,info,tight){
+  const factor=tight ? .89:1,dx=.5*(1-factor),dy=dx+(tight ? .046:0);
+  const from=([x,y])=>[x*factor+dx,y*factor+dy];
+  const points=info.pts.map(([x,y])=>[(x-dx)/factor,(y-dy)/factor]);
+  const input=sample(photo,512,p=>info.crop(from(p)),true);
+  const pred=await predict(model,input);
+  try{return extract(pred.logits.data,points).map(p=>p?p.map(from):null)}
+  finally{pred.logits.dispose()}
+}
+function agreement(a,b,tolerance){
+  if(!a||!b)return 0;
+  const matches=(s,t)=>s.filter(p=>t.some(q=>dist(p,q)<tolerance)).length;
+  return (matches(a,b)+matches(b,a))/(a.length+b.length);
+}
+function combine(a,b,field){
+  const first=refine(a,field),next=refine(b,field);
+  const support=agreement(first.path,next.path,field.palm*.029/512);
+  const pick=first.path?first:next;
+  // Apply small perpendicular corrections only where both passes see
+  // the same crease. Don't stretch a short track or bridge a missing line.
+  if(support>=.72){
+    pick.path=first.path.map(([x,y],i,track)=>{
+      const [a,b]=track[max(i-3,0)],[c,d]=track[min(i+3,track.length-1)];
+      const len=hypot(c-a,d-b)||1,nx=(d-b)/len,ny=(a-c)/len;
+      let sum=0,w=0;
+      for(const [xx,yy] of next.path){
+        const dx=xx-x,dy=yy-y,t=hypot(dx,dy)*512;
+        if(t>5)continue;
+        const weight=1-t/5;
+        sum+=weight*(dx*nx+dy*ny);w+=weight;
+      }
+      const shift=w ? .5*sum/w:0;
+      return [x+shift*nx,y+shift*ny]
+    });
+  }
+  if(!pick.path)return pick;
+  if(support<.72||next.status!=='observed')pick.status='check';
+  return {...pick,consistent:support>=.72};
+}
 export async function readPalm(photo,sessions,onstage=()=>{}){
   const info=await detect(photo,sessions);onstage('line');
   const {crop,pts,flip,palmWid,palmLen,midLen}=info;
-  const input=sample(photo,512,crop,true);
-  const pred=await predict(sessions.lines,input);
-  const lines=extract(pred.logits.data,pts);pred.logits.dispose();
+  const pixels=field(photo,crop,pts);
+  if(pixels.bad)fail(pixels.tip);
+  const paths=await pass(photo,sessions.lines,info,false);
+  onstage('fine');
+  const second=await pass(photo,sessions.lines,info,true);
+  const main=paths.map((p,i)=>combine(p,second[i],pixels));
+  const lines=main.map(o=>o.path);
+  if(!main.some(o=>o.status==='observed')&&pixels.low)fail(pixels.tip);
   if(lines.filter(Boolean).length<2)fail('这张照片里能辨认的主纹太少。请擦净镜头，在均匀的自然光下重拍，或改用手动描线。');
+  onstage('extra');
+  const extra=secondary(pixels,pts,lines);
+  const review=main.concat(extra).map(({status,consistent})=>({status,consistent}));
+  const quality={low:pixels.low,tip:pixels.low?pixels.tip:''};
   const project=p=>crop([flip?1-p[0]:p[0],p[1]]);
-  return {lines,flip,palmWid,palmLen,midLen,frame:[[0,0],[1,0],[0,1]].map(project),joints:pts};
+  return {lines:lines.concat(extra.map(e=>e.path)),review,quality,flip,palmWid,palmLen,midLen,frame:[[0,0],[1,0],[0,1]].map(project),joints:pts};
 }
 export {detect};

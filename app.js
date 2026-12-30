@@ -1,5 +1,5 @@
-import {atlas,traceTips,lineNames,hues,metric,interpret} from './readings.js';
-import {example} from './sample.js';
+import {atlas,traceTips,lineNames,hues,metric,interpret,labels,accepted,pending} from './readings.js?v=2';
+import {example} from './sample.js?v=2';
 const $=id=>document.getElementById(id);
 const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
 const toggle=(e,b)=>e.setAttribute('aria-pressed',String(b));
@@ -25,7 +25,7 @@ function erase(){
  $('file').value='';$('native').value='';
  fromSample=false;
 }
-function toast(s){$('toast').textContent=s;$('toast').hidden=false;const n=++sequence;setTimeout(()=>{if(sequence===n)$('toast').hidden=true},2800)}
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;const n=++sequence;setTimeout(()=>{if(sequence===n)$('toast').hidden=true},1850)}
 function modal(title,html){
  $('sheetTitle').textContent=title;
  $('sheetText').innerHTML=html;
@@ -41,7 +41,7 @@ function qrPanel(){
  listen('copyLink',async()=>{try{await navigator.clipboard.writeText(startLink);$('copyLink').textContent='网址已复制'}catch{$('copyLink').textContent='请长按上方网址复制'}});
 }
 listen('deskqr',qrPanel);
-listen('private',()=>modal('照片如何处理','<p>识别在本机浏览器内完成。网站只下载程序、插画和模型文件，不上传掌心照片、描线或解读结果。</p><p>返回首页或关闭页面后，程序会清除当前照片。相册中的原图和你自行保存的签图不受影响。浏览器可缓存识别工具，方便下次打开。</p><p>签图只包含文字、星盘插画和网站二维码。请自行决定是否分享。</p><p class="note">手相和五行签语取材于民俗。中医识穴用于了解穴位位置，不能凭掌纹诊断疾病、推算寿命或判断真实财运。</p><a href="./credits.html" target="_blank" rel="noreferrer">资料与开源说明</a>'));
+listen('private',()=>modal('照片如何处理','<p>识别在本机浏览器内完成。网站只下载程序、插画和模型文件，不上传掌心照片、描线或解读结果。</p><p>返回首页或关闭页面后，程序会清除当前照片。相册中的原图和你自行保存的签图不受影响。浏览器可缓存识别工具，方便下次打开。</p><p>签图只包含文字、星盘插画和网站二维码。请自行决定是否分享。</p><p class="note">手相和五行签语取材于民俗。中医识穴用于了解穴位位置，不能凭掌纹诊断疾病、推算寿命或判断真实财运。</p><a href="./credits.html?v=2" target="_blank" rel="noreferrer">资料与开源说明</a>'));
 function pointSelect(i){
  pointIndex=i;
  document.querySelectorAll('[data-pt]').forEach(b=>toggle(b,Number(b.dataset.pt)===i));
@@ -74,7 +74,7 @@ function resume(){
  window.scrollTo(0,scroll||0);
 }
 function view(name,caption,html){
- stop();closeSheet();shown=name;previous=null;
+ stop();closeSheet();$("toast").hidden=true;shown=name;previous=null;
  $('front').hidden=true;$('inside').hidden=false;
  $('caption').textContent=caption;$('view').innerHTML=html;
  $('view').querySelectorAll('[data-click]').forEach(b=>b.onclick=({camera,gallery})[b.dataset.click]);
@@ -109,7 +109,7 @@ function cameraPaused(){
 function copyPhoto(img){
  const w=img.videoWidth||img.naturalWidth,h=img.videoHeight||img.naturalHeight;
  if(!w||!h||Math.min(w,h)<135)throw Error('small');
- const s=Math.min(1,1440/Math.max(w,h));
+ const s=Math.min(1,1920/Math.max(w,h));
  const c=canvasOf(Math.round(s*w),Math.round(s*h));
  const ctx=c.getContext('2d',{willReadFrequently:true});
  ctx.fillStyle='#181429';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
@@ -135,7 +135,7 @@ async function camera(which){
  };
  if(!navigator.mediaDevices?.getUserMedia){unavailable();return}
  try{
-   const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:which},width:{ideal:1440},height:{ideal:1440}}});
+   const incoming=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:which},width:{ideal:1920},height:{ideal:1920}}});
    if(token!==request||document.hidden){incoming.getTracks().forEach(t=>t.stop());if(token===request)cameraPaused();return}
    stream=incoming;video.srcObject=stream;
    await video.play();
@@ -165,7 +165,7 @@ function analyse(){
    $('statusText').textContent=text;$('percent').textContent='';$('retry').hidden=false
  }
  try{
-   worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+   worker=new Worker(new URL('./worker.js?v=2',import.meta.url),{type:'module'});
    const token=request;
    timer=setTimeout(()=>{if(token===request)failed('加载时间过长。可以重新识别，或直接沿照片中的掌纹描线。')},115000);
    worker.onmessage=({data:d})=>{
@@ -175,7 +175,7 @@ function analyse(){
      if(d.stage==='load'){
        const per=Math.round(d.done/d.total*100);$('progress').value=per;$('percent').textContent=per+'%';
      }else{
-       $('scanTitle').textContent={init:'正在启动本机模型',detect:'正在寻找手掌轮廓',line:'正在辨认掌纹'}[d.stage];
+       $('scanTitle').textContent={init:'正在启动本机模型',detect:'正在寻找手掌轮廓',line:'正在定位三道主纹',fine:'换一个取景范围复核主纹',extra:'正在查找三种副纹'}[d.stage];
        $('statusText').textContent='照片仅在本机处理';$('percent').textContent='';$('progress').removeAttribute('value');
      }
    };
@@ -187,65 +187,125 @@ function analyse(){
 function linePicker(id){
  return '<div class="line-tabs" id="'+id+'">'+lineNames.map((s,i)=>'<button style="--tone:'+hues[i]+'">'+s+'</button>').join('')+'</div>'
 }
-function drawPath(ctx,ps,color,width,height,active=true){
+function drawPath(ctx,ps,color,width,height,active=true,dashed=false){
  if(!ps?.length)return;
- ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.globalAlpha=active?1:.53;
- ctx.lineWidth=Math.max(2.8,Math.min(width,height)*.009);
- ctx.lineCap=ctx.lineJoin='round';ctx.shadowColor='#211428';ctx.shadowBlur=width*.006;
- ctx.beginPath();ps.forEach(([x,y])=>ctx.lineTo(x*width,y*height));ctx.stroke();
- for(let p of [ps[0],ps[ps.length-1]]){
-   ctx.beginPath();ctx.arc(p[0]*width,p[1]*height,ctx.lineWidth*1.28,0,2*Math.PI);ctx.fill();
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.globalAlpha=active ? .99:.74;
+ ctx.lineWidth=Math.max(2,Math.min(width,height)*(active ? .007:.0054));
+ ctx.lineCap=ctx.lineJoin='round';ctx.shadowColor='#160b15';ctx.shadowBlur=width*.004;
+ if(dashed)ctx.setLineDash([ctx.lineWidth*2.2,ctx.lineWidth*1.95]);
+ ctx.beginPath();ps.forEach(([x,y])=>ctx.lineTo(x*width,y*height));
+ ctx.save();ctx.strokeStyle='#230c2e99';ctx.lineWidth+=Math.min(width,height)*.0026;ctx.stroke();ctx.restore();ctx.stroke();
+ if(active)for(const p of [ps[0],ps.at(-1)]){
+   ctx.beginPath();ctx.arc(p[0]*width,p[1]*height,ctx.lineWidth*1.24,0,2*Math.PI);ctx.fill();
  }
- ctx.restore();
+ ctx.restore()
 }
-function manual(){
- view('manual','手动描线',linePicker('manualLines')+'<p class="lead" id="traceHelp"></p><div id="traceBox"><canvas tabindex="0" id="trace" aria-label="用手指划线或依次点选同一条纹路，方向键移动，空格键落点"></canvas></div><p class="hint center">按住滑动或沿纹路点选。至少描出两条线。</p><div class="tools"><button id="undo">撤销</button><button id="clear">清除此线</button><button id="revert">自动识别</button></div><button class="primary" id="done" disabled>查看解读</button>'+navButtons);
- let active=0,drag=null,cursor=null,lines=[[],[],[]],history=[];
- const c=$('trace'),w=c.width=source.width,h=c.height=source.height,ctx=c.getContext('2d');
- function fit(){
-   const maxW=Math.min($('inside').clientWidth-34,460,innerHeight*.5*w/h);
-   $('traceBox').style.width=maxW+'px';$('traceBox').style.aspectRatio=w+'/'+h;
+// The image and the strokes share one reversible crop, including mirror mode.
+function viewport(full){
+ if(!report||report.manual||full)return {x:0,y:0,s:1};
+ const p=report.joints,mid=(p[5][0]+p[17][0])/2;
+ const s=Math.min(.83,Math.max(report.palmWid*1.7,report.palmLen*1.25,.54));
+ const x=Math.min(1-s,Math.max(0,(report.flip?1-mid:mid)-s/2));
+ const y=Math.min(1-s,Math.max(0,p[0][1]-s+.04));
+ return {x,y,s}
+}
+function screenPath(ps,v){
+ return ps&&ps.map(([x,y])=>[((report?.flip?1-x:x)-v.x)/v.s,(y-v.y)/v.s])
+}
+function baseFrame(c,v){
+ const auto=report&&!report.manual;
+ c.width=auto?1080:source.width;c.height=auto?1080:source.height;
+ const g=c.getContext('2d'),w=c.width,h=c.height;
+ g.fillStyle='#0e0c21';g.fillRect(0,0,w,h);
+ g.save();g.imageSmoothingQuality='high';
+ if(auto){
+   const [[x,y],u,t]=report.frame;
+   const m=new DOMMatrix([(u[0]-x)/w,(u[1]-y)/w,(t[0]-x)/h,(t[1]-y)/h,x,y]).inverse();
+   g.scale(1/v.s,1/v.s);g.translate(-v.x*w,-v.y*h);
+   g.transform(m.a,m.b,m.c,m.d,m.e,m.f);
  }
- fit();const controls=Array.from($('manualLines').children);
+ g.drawImage(source,0,0);g.restore()
+}
+function renderPhoto(canvas,show,active,full){
+ const v=viewport(full);
+ baseFrame(canvas,v);
+ if(!show)return;
+ const g=canvas.getContext('2d');
+ function paint(i){
+   const status=report.review[i].status;
+   if(status==='dismissed')return;
+   drawPath(g,screenPath(report.lines[i],v),hues[i],canvas.width,canvas.height,active===i,pending(status));
+ }
+ report.lines.forEach((_,i)=>{if(i!==active)paint(i)});paint(active);
+}
+function manual(start=0){
+ const prior=report;
+ const zoom=viewport(false);
+ const lines=lineNames.map((_,i)=>prior?.lines[i]?.slice()||[]);
+ const edited=lines.map(()=>false);
+ const actions='<div class="tools edit-buttons"><button id="undo">撤销</button><button id="clear">清除此线</button><button id="revert">'+(prior?'取消修改':'自动识别')+'</button></div>';
+ view('manual',prior?'校正掌纹':'手动描线',linePicker('manualLines')+'<p class="lead" id="traceHelp"></p><div id="traceBox"><canvas tabindex="0" id="trace" aria-label="用手指描线或沿同一条纹路分次点选，方向键移动，空格键落点"></canvas></div><p class="hint center" id="editHint"></p>'+actions+'<button class="primary" id="done" disabled>'+(prior?'更新整体解读':'查看整体解读')+'</button>'+(prior?'':navButtons));
+ let active=start,drag=null,cursor=null,history=[];
+ const c=$('trace'),bg=canvasOf(1,1);baseFrame(bg,zoom);
+ const w=c.width=bg.width,h=c.height=bg.height,ctx=c.getContext('2d');
+ const maxW=Math.min($('inside').clientWidth-34,460,innerHeight*.49*w/h);
+ $('traceBox').style.width=maxW+'px';$('traceBox').style.aspectRatio=w+'/'+h;
+ const controls=Array.from($('manualLines').children);
  function redraw(){
-   ctx.drawImage(source,0,0);lines.forEach((a,i)=>drawPath(ctx,a,hues[i],w,h,i===active));
-   if(cursor){ctx.strokeStyle='white';ctx.lineWidth=w*.003;ctx.beginPath();ctx.arc(cursor[0]*w,cursor[1]*h,w*.018,0,2*Math.PI);ctx.stroke()}
-   controls.forEach((b,i)=>{toggle(b,i===active);const done=metric(lines[i],w/h)&&lines[i].length>=2;b.textContent=lineNames[i]+(done?' ✓':'')});
+   ctx.drawImage(bg,0,0);
+   lines.forEach((a,i)=>{
+     const status=edited[i]?'manual':prior?.review[i].status;
+     if(status!=='dismissed')drawPath(ctx,screenPath(a,zoom),hues[i],w,h,i===active,pending(status))
+   });
+   if(cursor){ctx.lineWidth=w*.003;ctx.strokeStyle='white';ctx.beginPath();ctx.arc(cursor[0]*w,cursor[1]*h,w*.018,0,2*Math.PI);ctx.stroke()}
+   const valid=lines.map((p,i)=>!!metric(p,w/h)&&(edited[i]||prior?.review[i].status!=='dismissed'));
+   controls.forEach((b,i)=>{
+     toggle(b,i===active);
+     b.textContent=lineNames[i]+(valid[i]?(edited[i]||accepted(prior?.review[i].status)?' ✓':' ?'):'')
+   });
+   const invalid=lines.some((ps,i)=>edited[i]&&ps.length&&!valid[i]);
    $('traceHelp').textContent=traceTips[active];$('undo').disabled=history.length===0;$('clear').disabled=lines[active].length===0;
-   $('done').disabled=lines.filter(p=>metric(p,w/h)).length<2;
+   const enough=valid.slice(0,3).filter(Boolean).length>=2;
+   $('editHint').textContent=invalid?'线段太短或折返太多，沿同一道纹继续描，或清除重画。':prior?'在图上重画选中纹路，其他线条会保留。':'沿掌纹滑动或逐点轻触。上排至少描两条，副纹可留空。';
+   $('done').disabled=!enough||invalid||(prior&&!edited.some(Boolean));
+   if(!enough&&prior&&!invalid)$('editHint').textContent='上排请至少保留两条主纹。';
  }
  controls.forEach((b,i)=>b.onclick=()=>{active=i;cursor=null;redraw()});
- const point=e=>{let rect=c.getBoundingClientRect();return [(e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height].map(n=>Math.min(1,Math.max(0,n)))};
- const save=()=>{history.push([active,lines[active].slice()]);if(history.length>100)history.shift()};
- c.onpointerdown=e=>{if(drag!==null)return;cursor=null;drag=e.pointerId;c.setPointerCapture(e.pointerId);save();lines[active].push(point(e));redraw()};
- c.onpointermove=e=>{if(e.pointerId===drag){lines[active].push(point(e));redraw()}};
- c.onlostpointercapture=c.onpointerup=c.onpointercancel=()=>drag=null;
+ const point=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(n=>Math.min(1,Math.max(0,n)))};
+ function save(){
+   history.push([active,lines[active].slice(),edited[active]]);
+   if(history.length>80)history.shift();
+   if(!edited[active])lines[active]=[];
+   edited[active]=true
+ }
+ function add([x,y]){
+   x=x*zoom.s+zoom.x;y=y*zoom.s+zoom.y;
+   if(prior?.flip)x=1-x;
+   const a=lines[active],b=a.at(-1);
+   if(a.length<2200&&(!b||Math.hypot(x-b[0],y-b[1])>.00065))a.push([x,y]);
+   redraw()
+ }
+ c.onpointerdown=e=>{if(drag!==null)return;cursor=null;drag=e.pointerId;c.setPointerCapture(e.pointerId);save();add(point(e))};
+ c.onpointermove=e=>{if(e.pointerId===drag)add(point(e))};
+ c.onpointerup=e=>{if(e.pointerId===drag){add(point(e));drag=null}};
+ c.onlostpointercapture=c.onpointercancel=()=>drag=null;
  c.onkeydown=e=>{
    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))return;
    e.preventDefault();cursor=cursor||[.5,.5];
-   if([' ','Enter'].includes(e.key)){save();lines[active].push([...cursor])}else{
-     let dim=/Up|Down/.test(e.key)?1:0;cursor[dim]=Math.max(0,Math.min(1,cursor[dim]+(/Up|Left/.test(e.key)?-.015:.015)));
+   if([' ','Enter'].includes(e.key)){save();add(cursor.slice())}else{
+     const dim=/Up|Down/.test(e.key)?1:0;cursor[dim]=Math.max(0,Math.min(1,cursor[dim]+(/Up|Left/.test(e.key)?-.012:.012)));
    }redraw()
  };
- listen('undo',()=>{const [k,before]=history.pop();active=k;lines[k]=before;redraw()});
- listen('clear',()=>{save();lines[active]=[];redraw()});listen('revert',analyse);
- listen('done',()=>{report={lines:lines.map(p=>metric(p,w/h)?p:null),ratio:w/h,manual:true};showReport()});
+ listen('undo',()=>{const [k,before,was]=history.pop();active=k;lines[k]=before;edited[k]=was;redraw()});
+ listen('clear',()=>{save();lines[active]=[];redraw()});
+ listen('revert',()=>prior?showReport(start):analyse());
+ listen('done',()=>{
+   const strokes=lines.map(p=>metric(p,w/h)?p:null);
+   const review=strokes.map((p,i)=>!p?{status:'missing'}:edited[i]?{status:'manual'}:prior.review[i]);
+   report={...(prior||{ratio:w/h,manual:true}),lines:strokes,review};
+   showReport(active);if(prior)toast('已保留其他纹路，整体解读已更新');
+ });
  redraw()
-}
-function renderPhoto(canvas,show=true,active=-1){
- const edge=1024;
- canvas.width=report.manual?source.width:edge;
- canvas.height=report.manual?source.height:edge;
- const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- g.fillStyle='#0e0c21';g.fillRect(0,0,w,h);
- g.save();g.imageSmoothingQuality='high';
- if(!report.manual){
-   const [[x,y],u,v]=report.frame;
-   const m=new DOMMatrix([(u[0]-x)/w,(u[1]-y)/w,(v[0]-x)/h,(v[1]-y)/h,x,y]).inverse();
-   g.setTransform(m.a,m.b,m.c,m.d,m.e,m.f);
- }
- g.drawImage(source,0,0);g.restore();
- if(show)report.lines.forEach((a,i)=>drawPath(g,a&&report.flip?a.map(([x,y])=>[1-x,y]):a,hues[i],w,h,active===-1||i===active));
 }
 async function showExample(){
  ensureHistory();erase();
@@ -253,42 +313,91 @@ async function showExample(){
  try{
   const img=await imageOf('./assets/sample.jpg');if(token!==request)return;
   source=canvasOf(img.naturalWidth,img.naturalHeight);source.getContext('2d').drawImage(img,0,0);
-  report=example;fromSample=true;showReport();
+  report=JSON.parse(JSON.stringify(example));fromSample=true;showReport();
  }catch{if(request===token)errorPage('示例暂时无法显示','请检查网络，或直接选择一张自己的手掌照片。')}
 }
 listen('example',showExample);
-function showReport(){
- const data=interpretation=interpret(report);const [element,title,verse,keyword,advice]=data.fate;
- const info=atlas[data.num%3];
- view('reading',fromSample?'解读示例':'我的掌心签',
- '<div class="byline">'+(fromSample?'示范手图 · AI 生成，模型实测描线':report.manual?'手动描线 · 按你的标记解读':'本机识别 · 辨认出 '+report.lines.filter(Boolean).length+' 条主纹')+'</div>'+
- '<div class="picture"><canvas id="resultPic" aria-label="手掌照片与主纹标记"></canvas><button id="reveal" class="view-toggle" aria-pressed="false">看原图</button></div>'+
- '<section class="report-intro article">'+linePicker('chooseLine')+'<div id="interpret" aria-live="polite"></div>'+
- (!fromSample?'<button class="textbtn" id="refine">自己重新描线</button>':'')+'</section>'+
- '<div class="fortune"><div class="element">'+iconInline()+' '+element+' 行 签 '+iconInline()+'</div><h2>'+title+'</h2><p>'+verse+'</p><div class="note">'+keyword+' · '+advice+'</div></div>'+
- '<section class="article">'+(!report.manual?'<h3>'+icon('star')+'掌型与掌丘</h3><p>这张照片里，'+data.figure+'。拇指根部隆起的区域在手相里常称金星丘，小指下方的一侧常称水星丘。</p><p class="small">单张照片无法可靠估计掌丘厚度，手指张开的幅度和镜头角度也会影响比例。</p>':'')+
- data.entries.map(([t,p])=>'<section class="focusline"><h3>'+icon('star')+t+'</h3><p>'+p+'</p></section>').join('')+'</section>'+
- '<div class="article"><h3>'+icon('star')+'中医识穴 · '+info.name+'</h3><p>'+info.clue+'</p><button class="textbtn" id="locate">在掌中图上查看'+info.name+'穴</button></div>'+
- '<details class="summary"><summary>这张签是怎样生成的？</summary><p>程序根据照片中可见线段的弧度、倾斜方向与手掌比例，或你手绘的轨迹，匹配原创的五行签文。五行主题是写作意象，与个人生辰、体质无关。示例图采用同一模型预先描线。</p><p>识别可能漏线或偏移。签语取材于民俗，不预测健康、寿命、婚姻结果或投资收益。穴位图只用于学习位置。</p><a href="./credits.html" target="_blank" rel="noreferrer">查阅资料与开源说明</a></details>'+
- '<p class="hint center">手相为民俗解读，生命线长短不代表寿命。</p>'+
- '<button class="primary" id="saveArt">'+icon('share')+'生成分享长图</button>'+
- '<p class="hint center" style="margin-top:10px">长图不含手掌照片或掌纹轨迹</p><button class="secondary" id="again">'+(fromSample?'拍我的手掌':'再拍一张')+'</button>'+
+function sourceSheet(){
+ modal('这份解读的依据',
+  '<h3>从照片里看到了什么</h3><p>主纹在两种取景范围内分别描线，回到原图后沿着纹路的明暗变化微调。两次定位不一致的部分标为待复核。副纹按中指、无名指和小指下方的区域分别查找，需要你确认。</p>'+
+  '<h3>哪些线写进了总评</h3><p>只采用已辨认、已确认或手描的纹路。总评结合感情线的弯曲、智慧线的方向和生命线的弧形来组织文字。确认副纹后，会补充事业、创作或沟通主题。</p>'+
+  '<h3>传统说法的出处</h3><p>《神相全编·论掌纹》谈到上、中、下三纹。这里六种纹路的名称和区域另参考 Cheiro 的《Palmistry for All》。不同传统的分类并不完全相同。</p>'+
+  '<p>总评和五行签是结合这些形态写的民俗故事，不能用来判断健康、寿命或预测个人命运。穴位图独立展示，不随签文推荐穴位。</p><a href="./credits.html?v=2" target="_blank" rel="noreferrer">查看原书、定位标准和识别模型</a>')
+}
+function showReport(selected=-1){
+ const data=interpretation=interpret(report),s=data.summary;
+ const sourceTag=fromSample?'AI 示例图':report.manual?'手动描线':'本机识别';
+ const stats=[data.mainCount+' 条主纹'];if(data.extraCount)stats.push(data.extraCount+' 条副纹');
+ if(data.pending)stats.push(data.pending+' 条'+(data.obs.slice(0,3).some(d=>pending(d.status))?'':'副纹')+'待核对');else if(!data.extraCount&&!report.manual)stats.push(data.obs.slice(3).some(d=>d.status==='dismissed')?'副纹未采用':'副纹未辨清');
+ const [element,title,verse,keyword,advice]=data.fate||[];
+ const countInfo='<div class="byline">'+sourceTag+' · '+stats.join(' · ')+'</div>';
+ const text='<section class="verdict" aria-labelledby="verdictTitle">'+
+  '<div class="vlabel"><span>整体结论</span><button id="why">解读依据</button></div>'+
+  '<h1 id="verdictTitle">'+s.title+'</h1><p>'+s.body+'</p>'+
+  '<div class="basis">'+iconInline()+'<span>'+s.basis+'</span></div></section>';
+ const chart='<section class="evidence">'+countInfo+
+  '<div class="picture"><canvas id="resultPic" aria-label="手掌照片和标记，虚线表示待确认的纹路"></canvas>'+
+  (!report.manual?'<button id="zoom" class="view-toggle">看全手</button>':'')+
+  '<button id="reveal" class="view-toggle">看原图</button></div>'+
+  linePicker('chooseLine')+
+  (data.pending?'<p class="guide"><i></i>虚线待核对，确认后才计入总评。</p>':'')+
+  '<div id="interpret" class="article" aria-live="polite"></div>'+
+  '<div id="adjust" class="tools"></div></section>';
+ const story=s.complete?'<div class="fortune"><div class="element">'+iconInline()+' '+element+' 行 签 '+iconInline()+'</div><h2>'+title+'</h2><p>'+verse+'</p><div class="note">'+keyword+' · '+advice+'</div></div>'+
+ '<section class="article">'+(data.figure?'<h3>'+icon('star')+'掌型与掌丘</h3><p>'+data.figure+'拇指根部隆起的区域在手相里常称金星丘，小指根下方称水星丘。</p><p class="small">张指幅度和拍摄角度都会影响比例。单张照片无法可靠衡量掌丘厚度。</p>':'')+
+ data.entries.map(([t,p])=>'<section class="focusline"><h3>'+icon('star')+t+'</h3><p>'+p+'</p></section>').join('')+'</section>':'';
+ view('reading',fromSample?'解读示例':'我的掌心签',text+chart+story+
+ '<div class="article atlasEntry"><h3>'+icon('star')+'中医识穴</h3><p class="small">单独查看穴位的标准位置。掌纹不能用来诊断疾病。</p><div class="tools">'+atlas.map((a,i)=>'<button '+(i?'':'id="locate" ')+'data-locate="'+i+'">'+a.name+'穴</button>').join('')+'</div></div>'+
+ '<details class="summary"><summary>关于掌纹和签文</summary><p>图上的线只代表可见片段。光线、对焦和手势可能影响识别。未辨清也可能是纹路很浅。自动主纹经两次取景复核，三种副纹需你自行确认。</p><p>形态分组和五行签是本站的写作规则，签文用于自我思考。它们不能预测健康、寿命、婚姻结果或投资收益。</p><a href="./credits.html?v=2" target="_blank" rel="noreferrer">查阅资料与开源说明</a></details>'+
+ (s.complete?'<button class="primary" id="saveArt">'+icon('share')+'生成分享长图</button><p class="hint center">长图只含解读文字、插画和网站二维码。</p>':'')+
+ '<button class="secondary" id="again">'+(fromSample?'拍我的手掌':'重新拍照')+'</button>'+
  '<div class="tools"><button data-click="gallery">从相册选择</button><button id="forget">清除照片并返回</button></div>');
- let visible=true,active=report.lines.findIndex(Boolean);
+ let visible=true,full=false,active=selected>=0?selected:Math.max(0,report.lines.findIndex(Boolean));
  const controls=Array.from($('chooseLine').children);
+ const draw=()=>{
+   renderPhoto($('resultPic'),visible,active,full);
+   $('reveal').textContent=visible?'看原图':'看描线';toggle($('reveal'),!visible);
+   if($('zoom')){$('zoom').textContent=full?'放大掌心':'看全手';toggle($('zoom'),full)}
+ };
  function update(){
-  controls.forEach((b,i)=>toggle(b,i===active));
-  const d=data.obs[active];
-  $('interpret').innerHTML='<h3 style="color:'+hues[active]+'">'+d.title+'</h3><p class="small">'+d.name+' · '+d.summary+'</p><p>'+ (d.observation||'') +d.description+'</p>';
-  renderPhoto($('resultPic'),visible,active);
-  $('reveal').textContent=visible?'看原图':'看描线';toggle($('reveal'),!visible);
+  controls.forEach((b,i)=>{
+    const a=data.obs[i];
+    toggle(b,i===active);
+    b.dataset.status=a.status;
+    b.innerHTML='<span>'+a.name+'</span><small>'+labels[a.status]+'</small>';
+    b.setAttribute('aria-label',a.name+'，'+labels[a.status]);
+  });
+  const d=data.obs[active],r=report.review[active];
+  const page=[67,8,36,47,61,83][active],chapter=['七','二','三','五','六','十'][active];
+  const meta=d.active||pending(d.status)?d.summary:'';
+  const provenance=d.status==='manual'?'沿手描线测量':d.status==='confirmed'?'由你核对确认':d.status==='candidate'?'纵纹候选':d.status==='observed'?'两次描线相符':d.status==='check'?'两次定位或纹路清晰度待核对':labels[d.status];
+  $('interpret').innerHTML='<h3 style="color:'+hues[active]+'">'+d.name+'<small>'+d.title+'</small></h3>'+
+    '<p class="small">'+provenance+(meta?' · '+meta:'')+'</p><p>'+d.observation+'</p>'+
+    (d.description?'<p>'+d.description+'</p>':'')+
+    '<details class="trad"><summary>传统说法与出处</summary><p>'+d.custom+'</p><a href="https://www.gutenberg.org/files/20480/20480-h/20480-h.htm#Page_'+page+'" target="_blank" rel="noreferrer">《Palmistry for All》上篇第'+chapter+'章 · 第 '+page+' 页</a></details>';
+  function change(status){
+    if(!r.initial)r.initial=r.status;
+    r.status=status;
+    showReport(active);
+    toast(status==='confirmed'?d.name+'已纳入整体解读':status==='dismissed'?d.name+'已排除':'已恢复候选线')
+  }
+  const revise=pending(d.status)?'<button class="ok-line" id="okLine">确认并纳入总评</button><button id="skipLine">忽略</button>':
+    d.status==='confirmed'||d.status==='dismissed'?'<button id="restoreLine">恢复待核对</button>':'';
+  $('adjust').innerHTML=revise+'<button id="refine">'+(d.status==='missing'?'补描此线':'校正此线')+'</button>';
+  if($('okLine'))listen('okLine',()=>change('confirmed'));
+  if($('skipLine'))listen('skipLine',()=>change('dismissed'));
+  if($('restoreLine'))listen('restoreLine',()=>change(r.initial||'candidate'));
+  listen('refine',()=>manual(active));
+  draw();
  }
  controls.forEach((b,i)=>b.onclick=()=>{active=i;visible=true;update()});update();
- listen('reveal',()=>{visible=!visible;update()});
- if(!fromSample)listen('refine',manual);
- listen('saveArt',makeCard);listen('again',()=>camera());listen('forget',leave);
- listen('locate',()=>{
-   previous=window.scrollY||1;pointIndex=data.num%3;$('front').hidden=false;$('inside').hidden=true;homeTab(true);
+ listen('reveal',()=>{visible=!visible;draw()});
+ if($('zoom'))listen('zoom',()=>{full=!full;draw()});
+ listen('why',sourceSheet);
+ if($('saveArt'))listen('saveArt',makeCard);
+ listen('again',()=>camera());listen('forget',leave);
+ document.querySelectorAll('[data-locate]').forEach(b=>b.onclick=()=>{
+   previous=window.scrollY||1;pointIndex=+b.dataset.locate;$('front').hidden=false;$('inside').hidden=true;homeTab(true);
  });
 }
 function iconInline(){return '<span aria-hidden="true">✦</span>'}
@@ -299,8 +408,8 @@ async function makeCard(){
   const [art,qr]=await Promise.all([imageOf('./assets/atlas.jpg'),imageOf('./assets/qr.png')]);
   await document.fonts.ready;
   if(task!==request)return;
-  const width=1080,paint=canvasOf(width,4200),g=paint.getContext('2d');
-  g.fillStyle='#0a091d';g.fillRect(0,0,width,4200);
+  const width=1080,paint=canvasOf(width,5200),g=paint.getContext('2d');
+  g.fillStyle='#0a091d';g.fillRect(0,0,width,5200);
   const display=(size)=>'700 '+size+'px Moon,MoonExtra,"Songti SC",serif';
   const normal=(size)=>'400 '+size+'px -apple-system,"PingFang SC",sans-serif';
   const align=(s,x,y,font,color='#f8e3bd',center=false)=>{
@@ -321,28 +430,31 @@ async function makeCard(){
   g.drawImage(art,0,0,art.width,art.height,0,-28,width,width);
   const fade=g.createLinearGradient(0,530,0,1000);
   fade.addColorStop(0,'rgba(10,9,29,0)');fade.addColorStop(1,'#0a091d');g.fillStyle=fade;g.fillRect(0,530,width,540);
-  align('掌 心 签   ·   '+element+' 行'+(fromSample?'   示 例':''),540,752,display(38),gold,true);
-  align(title,540,874,display(92),gold,true);
-  align(verse,540,964,display(49),light,true);rule(1032);
-  let y=1114;
-  d.obs.forEach((v,i)=>{align(v.name,100,y,display(41),hues[i]);align(v.summary,365,y,normal(39),light);y+=78});
+  align('掌 心 签   ·   整 体 结 论'+(fromSample?'   示 例':''),540,751,display(38),gold,true);
+  align(d.summary.title,540,869,display(74),gold,true);
+
+  let y=975;
+  y=wrap(d.summary.body,94,y,877,normal(40),63,light)+15;
+  rule(y);y+=90;
+  d.obs.forEach((v,i)=>{if(!v.active)return;align(v.name,100,y,display(41),hues[i]);align(v.summary,365,y,normal(39),light);y+=78});
   rule(y-4);y+=92;
   for(let [header,body] of d.entries){
     align(header,94,y,display(47),gold);y=wrap(body,94,y+72,875,normal(40),64,light)+55;
   }
+  rule(y-28);y+=56;align(element+'行签  ·  '+title,94,y,display(49),gold);y+=76;align(verse,94,y,display(39),soft);y+=105;
   align(word,94,y,display(47),gold);y=wrap(advice,94,y+72,875,normal(40),64,light)+20;
   rule(y);y+=50;
   g.drawImage(qr,818,y,166,166);
   align('掌心签',92,y+54,display(51),gold);align('扫码解读掌纹 · 认识掌中穴位',92,y+112,normal(34),soft);
   align('民俗签语，不作医疗或决策依据',92,y+162,normal(28),'#b6a9c4');y+=235;
-  if(y>4200)throw Error('size');
+  if(y>5200)throw Error('size');
   const out=canvasOf(width,y);out.getContext('2d').drawImage(paint,0,0);paint.width=0;
   const blob=await new Promise(resolve=>out.toBlob(resolve,'image/jpeg',.93));out.width=0;
   if(task!==request||!blob)return;
   const file=new File([blob],'掌心签-'+title+'.jpg',{type:'image/jpeg'});
   cardURL=URL.createObjectURL(blob);
   const canShare=navigator.canShare?.({files:[file]});
-  modal('保存掌心签','<img src="'+cardURL+'" alt="五行签语、三道掌纹特征和四项解读长图"><p class="center hint">可以长按图片保存，签图中不含手掌照片。</p><div class="pair"><a class="primary" href="'+cardURL+'" download="'+file.name+'">保存长图</a>'+(canShare?'<button id="systemShare" class="secondary">系统分享</button>':'')+'</div>');
+  modal('保存掌心签','<img src="'+cardURL+'" alt="整体结论、掌纹特征和分项解读长图"><p class="center hint">可以长按图片保存，签图中不含手掌照片。</p><div class="pair"><a class="primary" href="'+cardURL+'" download="'+file.name+'">保存长图</a>'+(canShare?'<button id="systemShare" class="secondary">系统分享</button>':'')+'</div>');
   if(canShare)listen('systemShare',async()=>{try{await navigator.share({files:[file],title:'掌心签 · '+title})}catch(e){if(e.name!=='AbortError')$('systemShare').textContent='请长按保存'}});
  }catch{toast('没能生成长图，请检查网络后重试')}
  finally{btn.disabled=false;btn.innerHTML=icon('share')+'生成分享长图'}

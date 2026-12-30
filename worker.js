@@ -1,6 +1,6 @@
 import ort from './vendor/ort.wasm.min.mjs';
 import {sizes} from './weights.js';
-import {readPalm} from './vision.js';
+import {readPalm} from './vision.js?v=2';
 const total=Object.values(sizes).flat().reduce((a,b)=>a+b,0);
 const tell=(stage,data={})=>postMessage({stage,...data});
 let done=0;
