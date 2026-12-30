@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e0c22">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; worker-src 'self'; connect-src 'self'; form-action 'none'">
+<title>掌心签 · 手相解读与中医识穴</title>
+<meta name="description" content="拍下手掌，查看感情线、智慧线和生命线的走向。点亮掌中三穴，读一张自己的五行签。照片在本机处理。">
+<meta property="og:title" content="掌心签 · 手相解读与中医识穴">
+<meta property="og:description" content="沿着三道掌纹，读一张五行签。">
+<meta property="og:image" content="https://baiyang5555.github.io/zhangxinqian/assets/atlas.jpg">
+<link rel="icon" href="./assets/moon.svg">
+<link rel="preload" as="font" type="font/woff2" href="./assets/display.woff2" crossorigin>
+<link rel="preload" as="image" href="./assets/sky.jpg">
+<link rel="stylesheet" href="./main.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+ <symbol id="book" viewBox="0 0 32 26"><path d="M16 23C13 19 7 19 3 20V3C9 2 13 2 16 6C19 2 23 2 29 3V20C24 19 19 19 16 23ZM16 6V23M2 6H.8V23C6 22 12 22 16 24C20 22 27 22 31.2 23V6H30"/></symbol>
+ <symbol id="camera" viewBox="0 0 32 26"><path d="M4 6H9L12 2H20L23 6H28A2 2 0 0 1 30 8V22Q30 24 28 24H4Q2 24 2 22V8Q2 6 4 6Z"/><circle cx="16" cy="14.2" r="5.9"/></symbol>
+ <symbol id="photo" viewBox="0 0 30 26"><rect x="2" y="2" width="26" height="22" rx="2.5"/><circle cx="20.5" cy="8.3" r="2.2"/><path d="m2 19 7-7 7 7 4-4 8 8"/></symbol>
+ <symbol id="lock" viewBox="0 0 20 22"><rect x="2.7" y="9" width="14.6" height="11" rx="2"/><path d="M5.4 9V6a4.6 4.6 0 0 1 9.2 0V9M10 14V16"/><circle fill="currentColor" stroke="none" cx="10" cy="13" r="1.5"/></symbol>
+ <symbol id="back" viewBox="0 0 24 24"><path d="M15 4L7 12L15 20"/></symbol>
+ <symbol id="star" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 0Q13.4 10.9 24 12Q13.4 13.1 12 24Q10.6 13.1 0 12Q10.6 10.9 12 0Z"/></symbol>
+ <symbol id="share" viewBox="0 0 24 24"><path d="M12 16V2M7 7L12 2L17 7M7 11H4V22H20V11H17"/></symbol>
+</svg>
+<main id="front">
+ <header class="home-bar">
+   <h1><button id="brand" aria-label="掌心签首页"><img src="./assets/moon.svg" width="40" height="36" alt="">掌心签</button></h1>
+   <button id="example"><svg class="icon"><use href="#book"/></svg>解读示例</button>
+ </header>
+ <div class="sky" id="sky">
+  <img src="./assets/sky.jpg" alt="星盘中的手掌上，粉、金、紫三色标记三条掌纹" id="skyimg" fetchpriority="high">
+  <span class="gleam" aria-hidden="true"></span>
+  <i class="shimmer rose"></i><i class="shimmer gold"></i><i class="shimmer mauve"></i>
+ </div>
+ <section class="top-switch" aria-label="主要功能">
+  <nav class="modes"><button id="palmMode" aria-pressed="true" aria-controls="palmPanel"><span>手相解读</span></button><span class="divider"></span><button id="tcmMode" aria-pressed="false" aria-controls="atlasPanel"><span>中医识穴</span></button></nav>
+  <div class="subnav" id="lineNames">感情线 <b>·</b> 智慧线 <b>·</b> 生命线</div>
+  <div class="subnav" id="pointNav" hidden><button data-pt="0">劳宫</button><b>·</b><button data-pt="1">少府</button><b>·</b><button data-pt="2">鱼际</button></div>
+ </section>
+ <section id="palmPanel" aria-label="掌纹照片">
+   <p class="desktop-intro">摊开手掌，拍下三道主纹。<br>看清每一条的走向，读一张自己的五行签。</p>
+   <button class="primary" id="take"><svg class="icon"><use href="#camera"/></svg>拍照看手相</button>
+   <button class="album" id="pick"><svg class="icon"><use href="#photo"/></svg>从相册选择</button>
+   <button class="privacy" id="private"><svg class="icon"><use href="#lock"/></svg>照片仅在本机处理</button>
+   <button class="deskqr" id="deskqr"><img src="./assets/qr.png" alt=""><span>手机扫码打开</span></button>
+ </section>
+ <section id="atlasPanel" aria-label="手掌穴位图" hidden>
+   <div class="chart" id="chart">
+    <img alt="手掌示意图，拇指在画面左侧" id="atlasimg">
+    <button class="point pc" data-pt="0" aria-label="图中劳宫穴"><i></i><em>劳宫</em></button>
+    <button class="point ht" data-pt="1" aria-label="图中少府穴"><i></i><em>少府</em></button>
+    <button class="point lu" data-pt="2" aria-label="图中鱼际穴"><i></i><em>鱼际</em></button>
+   </div>
+   <div class="reading" id="pointText" aria-live="polite"></div>
+ </section>
+</main>
+<main id="inside" hidden>
+ <header class="inside-bar"><button id="leave"><svg class="icon"><use href="#back"/></svg><span>首页</span></button><h2 id="caption" tabindex="-1"></h2><button class="home-mini" aria-label="返回掌心签首页" id="goHome"><img src="./assets/moon.svg" alt=""></button></header>
+ <div id="view"></div>
+</main>
+<input id="file" type="file" accept="image/*" hidden>
+<input id="native" type="file" accept="image/*" capture="environment" hidden>
+<dialog id="sheet" aria-labelledby="sheetTitle"><div class="dialoghead"><h2 id="sheetTitle"></h2><button id="close" aria-label="关闭">×</button></div><div id="sheetText"></div></dialog>
+<div role="status" id="toast" hidden></div>
+<noscript>请用开启 JavaScript 的浏览器打开掌心签。</noscript>
+<script src="./app.js" type="module"></script>
+</body></html>
